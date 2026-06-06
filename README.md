@@ -1,4 +1,6 @@
 # Computer-Interface-Programming-Project-Vinyl-Record-Marketplace
+# Vinyl Record Marketplace API project
+# Made by ID 6075 - Jana Spirovska
 
 # Description
 My project, Vinyl Record Marketplace API is a Spring Boot Rest application. It allows sellers to list vinyl records for sale and buyers to purchase them. Each listing represents a partciular physical copy of a record with its own condition grade, price, as well as seller information. Buyers can browse listings, place orders, and sellers can manage their own available listings. This application also contains a sales by genre report.
