@@ -19,7 +19,7 @@ public class OpenApiConfig {
                 .components(new Components()
                         .addSecuritySchemes(securitySchemeName,
                                 new SecurityScheme()
-                                        .name("X-API-Key") // The header name your filter looks for
+                                        .name("X-API-Key") 
                                         .type(SecurityScheme.Type.APIKEY)
                                         .in(SecurityScheme.In.HEADER)));
     }
