@@ -21,6 +21,9 @@ public class ListingService {
     @Autowired
     private ListingRepository listingRepository;
 
+    @Autowired
+    private AuditLogService auditLogService;
+
     public Page<Listing> getAllListings(Pageable pageable) {
         return listingRepository.findByStatusNot(ListingStatus.DELETED, pageable);
     }
@@ -30,7 +33,15 @@ public class ListingService {
     }
 
     public Listing createListing(Listing listing) {
-        return listingRepository.save(listing);
+        Listing saved = listingRepository.save(listing);
+
+        auditLogService.log(
+                "CREATE",
+                "LISTING",
+                saved.getId()
+        );
+
+        return saved;
     }
 
     public Listing updateListing(Long id, Listing updatedListing) {
@@ -49,7 +60,15 @@ public class ListingService {
         listing.setPriceEur(updatedListing.getPriceEur());
         listing.setSellerId(updatedListing.getSellerId());
 
-        return listingRepository.save(listing);
+        Listing saved = listingRepository.save(listing);
+
+        auditLogService.log(
+                "UPDATE",
+                "LISTING",
+                saved.getId()
+        );
+
+        return saved;
     }
 
     @Transactional
@@ -59,7 +78,15 @@ public class ListingService {
 
         listing.setStatus(ListingStatus.SOLD);
 
-        return listingRepository.save(listing);
+        Listing saved = listingRepository.save(listing);
+
+        auditLogService.log(
+                "MARK_SOLD",
+                "LISTING",
+                saved.getId()
+        );
+
+        return saved;
     }
 
     @Transactional
@@ -73,5 +100,11 @@ public class ListingService {
 
         listing.setStatus(ListingStatus.DELETED);
         listingRepository.save(listing);
+
+        auditLogService.log(
+                "DELETE",
+                "LISTING",
+                listing.getId()
+        );
     }
 }
