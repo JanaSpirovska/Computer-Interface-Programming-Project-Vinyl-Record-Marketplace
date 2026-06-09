@@ -1,0 +1,32 @@
+package com.example.VinylRecordMarketplace.service;
+
+import com.example.VinylRecordMarketplace.entity.AuditLog;
+import com.example.VinylRecordMarketplace.repository.AuditLogRepository;
+
+import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+
+@Service
+public class AuditLogService {
+
+    private final AuditLogRepository auditLogRepository;
+
+    public AuditLogService(AuditLogRepository auditLogRepository) {
+        this.auditLogRepository = auditLogRepository;
+    }
+
+    public void log(String action,
+                    String entityType,
+                    Long entityId) {
+
+        AuditLog log = new AuditLog();
+
+        log.setAction(action);
+        log.setEntityType(entityType);
+        log.setEntityId(entityId);
+        log.setTimestamp(LocalDateTime.now());
+
+        auditLogRepository.save(log);
+    }
+}
