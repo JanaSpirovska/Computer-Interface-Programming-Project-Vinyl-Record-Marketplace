@@ -30,6 +30,8 @@ public class OrderService {
     @Autowired
     private ListingService listingService;
 
+    @Autowired
+    private AuditLogService auditLogService;
 
     public Page<Order> getAllOrders(Pageable pageable) {
         return orderRepository.findByDeletedAtIsNull(pageable);
@@ -64,7 +66,15 @@ public class OrderService {
 
         listingRepository.save(listing);
 
-        return orderRepository.save(order);
+        Order savedOrder = orderRepository.save(order);
+
+        auditLogService.log(
+                "PURCHASE",
+                "LISTING",
+                listing.getId()
+        );
+
+        return savedOrder;
     }
 
     public Order updateOrder(Long id, Order updatedOrder) {
@@ -75,7 +85,15 @@ public class OrderService {
         order.setOrderDate(updatedOrder.getOrderDate());
         order.setShippingStatus(updatedOrder.getShippingStatus());
 
-        return orderRepository.save(order);
+        Order savedOrder = orderRepository.save(order);
+
+        auditLogService.log(
+                "UPDATE",
+                "ORDER",
+                savedOrder.getId()
+        );
+
+        return savedOrder;
     }
 
     public void deleteOrder(Long id) {
@@ -84,6 +102,12 @@ public class OrderService {
 
         order.setDeletedAt(LocalDateTime.now());
         orderRepository.save(order);
+
+        auditLogService.log(
+                "DELETE",
+                "ORDER",
+                order.getId()
+        );
     }
 
     @Transactional
@@ -93,7 +117,15 @@ public class OrderService {
 
         order.setShippingStatus(ShippingStatus.SHIPPED);
 
-        return orderRepository.save(order);
+        Order savedOrder = orderRepository.save(order);
+
+        auditLogService.log(
+                "SHIP",
+                "ORDER",
+                savedOrder.getId()
+        );
+
+        return savedOrder;
     }
 
     public Page<Order> getOrdersByBuyer(Long buyerId, Pageable pageable) {
